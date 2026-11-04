@@ -17,7 +17,7 @@
   <script>
     /* Тема применяется в <head>, до первой отрисовки, иначе тёмная страница
        моргает белой. Правило выбора — resolveTheme в script.js, здесь его
-       однострочный дубль: записанный выбор побеждает системную настройку. */
+       однострочный дубль: записанный выбор побеждает, иначе по умолчанию тёмная. */
     (function () {
       var stored;
 
@@ -28,7 +28,7 @@
       }
 
       if (stored !== 'dark' && stored !== 'light') {
-        stored = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        stored = 'dark';
       }
 
       document.documentElement.classList.toggle('dark', stored === 'dark');
@@ -55,6 +55,7 @@
   <link rel="stylesheet" href="css/project.css" />
 </head>
 <body class="ids">
+  <canvas class="ids__liquid" aria-hidden="true"></canvas>
   <header class="ids__chrome">
     <nav class="ids__lang" aria-label="Язык">
       <a href="en/" hreflang="en" aria-label="English"><svg viewBox="0 0 24 24" aria-hidden="true"><clipPath id="ru-flag"><circle cx="12" cy="12" r="12"/></clipPath><g clip-path="url(#ru-flag)"><rect width="24" height="24" fill="#fff"/><rect y="8" width="24" height="8" fill="#0039a6"/><rect y="16" width="24" height="8" fill="#d52b1e"/></g></svg></a>

@@ -17,7 +17,7 @@
   <script>
     /* The theme is applied here in <head>, before the first paint, or a dark
        page flashes white. The rule is resolveTheme() in script.js; this is its
-       one-line duplicate: a stored choice beats the system setting. */
+       one-line duplicate: a stored choice wins, otherwise dark by default. */
     (function () {
       var stored;
 
@@ -28,7 +28,7 @@
       }
 
       if (stored !== 'dark' && stored !== 'light') {
-        stored = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        stored = 'dark';
       }
 
       document.documentElement.classList.toggle('dark', stored === 'dark');
@@ -55,6 +55,7 @@
   <link rel="stylesheet" href="../css/project.css" />
 </head>
 <body class="ids">
+  <canvas class="ids__liquid" aria-hidden="true"></canvas>
   <header class="ids__chrome">
     <nav class="ids__lang" aria-label="Language">
       <a href="../" hreflang="ru" aria-label="Russian"><svg viewBox="0 0 24 24" aria-hidden="true"><clipPath id="uk-flag"><circle cx="12" cy="12" r="12"/></clipPath><g clip-path="url(#uk-flag)"><path d="M0 0v24h24V0z" fill="#012169"/><path d="M0 0l24 24M24 0L0 24" stroke="#fff" stroke-width="4"/><path d="M0 0l24 24M24 0L0 24" stroke="#c8102e" stroke-width="2.4"/><path d="M12 0v24M0 12h24" stroke="#fff" stroke-width="6"/><path d="M12 0v24M0 12h24" stroke="#c8102e" stroke-width="3.6"/></g></svg></a>

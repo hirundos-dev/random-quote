@@ -15,13 +15,13 @@ test('an explicit stored choice wins over the operating system', () => {
   assert.equal(resolveTheme('light', true), 'light');
 });
 
-test('with no stored choice the page follows the operating system', () => {
+test('with no stored choice the page defaults to dark', () => {
   assert.equal(resolveTheme(null, true), 'dark');
-  assert.equal(resolveTheme(null, false), 'light');
+  assert.equal(resolveTheme(null, false), 'dark');
   assert.equal(resolveTheme(undefined, true), 'dark');
 });
 
-test('an unrecognised stored value falls back to the operating system', () => {
+test('an unrecognised stored value falls back to dark by default', () => {
   assert.equal(resolveTheme('синий', true), 'dark');
   assert.equal(resolveTheme('', true), 'dark');
 });

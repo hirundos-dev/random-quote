@@ -1,5 +1,6 @@
 import { seregaEmotional } from './js/serega-emotional.js';
 import { seregaGentle } from './js/serega-gentle.js';
+import { liquidGradient, hueForTheme } from './js/liquid-gradient.js';
 
 const HOLD_MS = 1500;
 const PHRASES_URL = 'phrases.md';
@@ -68,16 +69,16 @@ function writeGreetingFlag() {
   }
 }
 
-/* Тема. Правило одно: явный выбор пользователя побеждает системную настройку,
-   пока choice не задан — страница следует за системой. resolveTheme чистая и
-   экспортируется ради тестов; applyTheme и ниже трогают DOM и вызываются
-   только из браузера. Тот же выбор повторяет инлайн-скрипт в <head> index.html
-   — раньше первой отрисовки, иначе тёмная тема моргает белой. */
+/* Тема. Правило одно: явный выбор пользователя побеждает, пока choice не
+   задан — по умолчанию тёмная тема. resolveTheme чистая и экспортируется ради
+   тестов; applyTheme и ниже трогают DOM и вызываются только из браузера. Тот же
+   выбор повторяет инлайн-скрипт в <head> index.html — раньше первой отрисовки,
+   иначе тёмная тема моргает белой. */
 
 export function resolveTheme(stored, prefersDark) {
   if (THEMES.includes(stored)) return stored;
 
-  return prefersDark ? 'dark' : 'light';
+  return 'dark';
 }
 
 function readStoredTheme() {
@@ -104,8 +105,15 @@ function syncThemeColor() {
   if (meta) meta.content = getComputedStyle(document.body).backgroundColor;
 }
 
+/* Фон со шейдером. Держим ссылку наружу, чтобы applyTheme мог менять
+   оттенок: null, пока модуль не создался (нет канваса или нет WebGL). */
+let backdrop = null;
+
 function applyTheme(theme) {
   document.documentElement.classList.toggle('dark', theme === 'dark');
+  /* Фон со шейдером — декоративный, поэтому живёт вне темы, но оттенок
+     его палитры должен следовать за выбором: тёмная тема крутит hue. */
+  backdrop?.setHue(hueForTheme(theme));
   syncThemeColor();
 }
 
@@ -148,6 +156,14 @@ function initTheme() {
 
 async function init() {
   initTheme();
+
+  /* Фон с жидким градиентом. Декоративный: canvas в разметке есть всегда,
+     но без WebGL модуль вернёт null и страница просто останется без фона.
+     Оттенок берём из текущей темы — класс уже поставлен инлайн-скриптом. */
+  const canvas = document.querySelector('canvas.ids__liquid');
+  const dark = document.documentElement.classList.contains('dark');
+
+  backdrop = liquidGradient(canvas, { hue: hueForTheme(dark ? 'dark' : 'light') });
 
   /* Страниц две, и у каждой свой корпус и своя надпись об ошибке. Сборки нет,
      поэтому конфигурация живёт в разметке: data-phrases и data-load-error на
