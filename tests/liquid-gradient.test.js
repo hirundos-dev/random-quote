@@ -3,16 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { liquidGradient, hueForTheme } from '../js/liquid-gradient.js';
-import { motionOptions } from '../script.js';
 
-test('motion overrides are scoped to the diagnostic mode', () => {
-  assert.deepEqual(motionOptions('?motion=on&bg=off'), {
-    debug: false, respectReducedMotion: true, background: true,
-  });
-  assert.equal(motionOptions('?debug=motion').respectReducedMotion, true);
-  assert.deepEqual(motionOptions('?debug=motion&motion=on&bg=off'), {
-    debug: true, respectReducedMotion: false, background: false,
-  });
+test('the site enables motion for the backdrop, greeting and quotes without URL flags', () => {
+  assert.match(script, /const respectReducedMotion = false;/);
+  for (const name of ['liquidGradient', 'seregaEmotional', 'seregaGentle']) {
+    const call = script.slice(script.indexOf(name + '(')).split(';')[0];
+    assert.match(call, /\brespectReducedMotion\b/, name);
+  }
+  assert.doesNotMatch(script + css, /motion-debug|motionOptions/);
 });
 
 test('reduced motion redraws after resize and stays static on tab return', t => {
@@ -55,7 +53,7 @@ test('reduced motion redraws after resize and stays static on tab return', t => 
   events.visibilitychange();
   assert.equal(frames, 0);
   bg.destroy();
-  const animated = liquidGradient(canvas, motionOptions('?debug=motion&motion=on'));
+  const animated = liquidGradient(canvas, { respectReducedMotion: false });
   assert.equal(frames, 1);
   animated.destroy();
 });

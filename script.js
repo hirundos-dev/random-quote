@@ -154,48 +154,6 @@ function initTheme() {
   });
 }
 
-export function motionOptions(search) {
-  const params = new URLSearchParams(search);
-  const debug = params.get('debug') === 'motion';
-  return {
-    debug,
-    respectReducedMotion: !debug || params.get('motion') !== 'on',
-    background: !debug || params.get('bg') !== 'off',
-  };
-}
-
-function showMotionDebug(options) {
-  const ru = document.documentElement.lang === 'ru';
-  const panel = document.createElement('aside');
-  panel.className = 'ids__motion-debug';
-  const status = document.createElement('span');
-  const media = matchMedia('(prefers-reduced-motion: reduce)');
-  const gl = options.background ? (backdrop ? 'on' : 'unavailable') : 'off';
-  const waapi = typeof Element.prototype.animate === 'function';
-  const update = () => {
-    status.textContent = `reduce: ${media.matches} · WebGL: ${gl} · WAAPI: ${waapi}`;
-  };
-  update();
-  media.addEventListener('change', update);
-  panel.append(status);
-
-  function link(label, key, value) {
-    const a = document.createElement('a');
-    const url = new URL(location.href);
-    url.searchParams.set(key, value);
-    a.href = url.href;
-    a.textContent = label;
-    panel.append(a);
-  }
-
-  link(options.respectReducedMotion ? (ru ? 'Включить движение' : 'Force motion')
-    : (ru ? 'Как в системе' : 'Use system setting'),
-    'motion', options.respectReducedMotion ? 'on' : 'auto');
-  link(options.background ? (ru ? 'Без фона' : 'Disable backdrop')
-    : (ru ? 'С фоном' : 'Enable backdrop'), 'bg', options.background ? 'off' : 'on');
-  document.body.append(panel);
-}
-
 async function init() {
   initTheme();
 
@@ -205,12 +163,9 @@ async function init() {
   const canvas = document.querySelector('canvas.ids__liquid');
   const dark = document.documentElement.classList.contains('dark');
 
-  const options = motionOptions(location.search);
-  const { respectReducedMotion } = options;
-  if (options.background) {
-    backdrop = liquidGradient(canvas, { hue: hueForTheme(dark ? 'dark' : 'light'), respectReducedMotion });
-  }
-  if (options.debug) showMotionDebug(options);
+  const respectReducedMotion = false;
+  backdrop = liquidGradient(canvas, { hue: hueForTheme(dark ? 'dark' : 'light'), respectReducedMotion });
+
 
   /* Страниц две, и у каждой свой корпус и своя надпись об ошибке. Сборки нет,
      поэтому конфигурация живёт в разметке: data-phrases и data-load-error на

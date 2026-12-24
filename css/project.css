@@ -66,6 +66,29 @@
   transform: scale(1); /* Увеличение при клике */
 }
 
+@media (width < 768px) {
+  .ids main {
+    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+  }
+
+  .ids__dedication {
+    bottom: env(safe-area-inset-bottom);
+  }
+
+  #show-quote {
+    /* Поля как у .ids__wrapper, снизу оставляем место для посвящения. */
+    position: fixed;
+    inset-inline: 16px;
+    bottom: calc(2.25rem + env(safe-area-inset-bottom));
+    width: calc(100% - 32px);
+    min-height: 3.25rem;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
 /* Фон с жидким градиентом. Канвас декоративный: aria-hidden в разметке,
    pointer-events здесь — чтобы точно не перехватывать клики. z-index -1
    уводит его под контент, но над фоном body: цвет страницы виден сквозь
@@ -257,23 +280,4 @@ html.dark .ids__icon-moon {
 
 .ids .serega-gentle__unit {
   will-change: auto;
-}
-
-.ids__motion-debug {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 11;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5em 1em;
-  padding: 0.75em;
-  background: var(--ids__surface);
-  color: var(--ids__text);
-  font-size: 0.85rem;
-}
-
-.ids__motion-debug a {
-  color: var(--ids__link);
-  text-decoration: underline;
 }
