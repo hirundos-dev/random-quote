@@ -3,6 +3,62 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { liquidGradient, hueForTheme } from '../js/liquid-gradient.js';
+import { motionOptions } from '../script.js';
+
+test('motion overrides are scoped to the diagnostic mode', () => {
+  assert.deepEqual(motionOptions('?motion=on&bg=off'), {
+    debug: false, respectReducedMotion: true, background: true,
+  });
+  assert.equal(motionOptions('?debug=motion').respectReducedMotion, true);
+  assert.deepEqual(motionOptions('?debug=motion&motion=on&bg=off'), {
+    debug: true, respectReducedMotion: false, background: false,
+  });
+});
+
+test('reduced motion redraws after resize and stays static on tab return', t => {
+  const events = {};
+  let draws = 0;
+  let frames = 0;
+  const target = {
+    addEventListener(name, fn) { events[name] = fn; },
+    removeEventListener() {},
+  };
+  const globals = {
+    document: { ...target, hidden: false },
+    window: { ...target, devicePixelRatio: 3 },
+    matchMedia: () => ({ ...target, matches: true }),
+    requestAnimationFrame: () => ++frames,
+    cancelAnimationFrame() {},
+  };
+  for (const [key, value] of Object.entries(globals)) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, key);
+    t.after(() => {
+      if (previous) Object.defineProperty(globalThis, key, previous);
+      else delete globalThis[key];
+    });
+    globalThis[key] = value;
+  }
+  const gl = new Proxy({
+    drawArrays() { draws++; },
+    getExtension: () => null,
+  }, { get: (obj, key) => obj[key] ?? (() => true) });
+  const canvas = { clientWidth: 768, clientHeight: 640, getContext: () => gl };
+  const bg = liquidGradient(canvas);
+  assert.equal(draws, 1);
+  canvas.clientWidth = 320;
+  events.resize();
+  assert.equal(canvas.width, 640);
+  assert.equal(draws, 2);
+  document.hidden = true;
+  events.visibilitychange();
+  document.hidden = false;
+  events.visibilitychange();
+  assert.equal(frames, 0);
+  bg.destroy();
+  const animated = liquidGradient(canvas, motionOptions('?debug=motion&motion=on'));
+  assert.equal(frames, 1);
+  animated.destroy();
+});
 
 const pages = [
   ['index.html', readFileSync(new URL('../index.html', import.meta.url), 'utf8')],

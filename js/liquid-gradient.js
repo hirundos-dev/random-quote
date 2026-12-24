@@ -137,6 +137,7 @@ export function liquidGradient(canvas, options = {}) {
 
   const {
     speed = 0.5,
+    respectReducedMotion = true,
     hue = 0,
     noise = 0,
     scan = 0,
@@ -259,20 +260,22 @@ export function liquidGradient(canvas, options = {}) {
 
   function onResize() {
     resize();
+    if (isStatic()) draw(STATIC_TIME);
   }
 
   function onVisibility() {
     if (document.hidden) stop();
-    else start();
+    else onMotionChange();
   }
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const isStatic = () => respectReducedMotion && reducedMotion.matches;
 
   function onMotionChange() {
-    if (reducedMotion.matches) {
+    if (isStatic()) {
       stop();
       draw(STATIC_TIME);
-    } else {
+    } else if (!document.hidden) {
       start();
     }
   }
@@ -283,8 +286,7 @@ export function liquidGradient(canvas, options = {}) {
 
   resize();
 
-  if (reducedMotion.matches) draw(STATIC_TIME);
-  else start();
+  onMotionChange();
 
   return {
     /* Смена оттенка. Кликом по кружку темы приходит новый hue — при
